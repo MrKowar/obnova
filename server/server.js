@@ -105,7 +105,15 @@ function readBody(req, limit = 80 * 1024 * 1024) {
 
 async function handleApi(req, res, url) {
   if (url.pathname === '/api/ping') {
-    return send(res, 200, { ok: true, name: 'obnova', serverId: db.serverId, authed: !!authed(req) });
+    return send(res, 200, { ok: true, name: 'obnova', serverId: db.serverId, authed: !!authed(req), build: BUILD });
+  }
+  if (url.pathname === '/api/shutdown' && req.method === 'POST') {
+    if (!isLocal(req)) return send(res, 403, { error: 'Только с этого ПК' });
+    send(res, 200, { ok: true });
+    clearTimeout(saveTimer);
+    saveNow();
+    setTimeout(() => process.exit(0), 100);
+    return;
   }
   if (url.pathname === '/api/pairing') {
     if (!isLocal(req)) return send(res, 403, { error: 'Только с этого ПК' });
@@ -306,11 +314,24 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.on('error', (e) => {
-  if (e.code === 'EADDRINUSE') {
-    console.log('Обнова уже запущена на порту ' + PORT);
-    process.exit(0);
+// «версия» кода сервера — меняется при каждом обновлении файла
+const BUILD = String(fs.statSync(__filename).mtimeMs);
+let retried = false;
+server.on('error', async (e) => {
+  if (e.code === 'EADDRINUSE' && !retried) {
+    retried = true;
+    // уже запущена — если это старая версия, просим её завершиться и занимаем порт
+    try {
+      const r = await fetch(`http://127.0.0.1:${PORT}/api/ping`);
+      const j = await r.json();
+      if (j.build === BUILD) { console.log('Обнова уже запущена на порту ' + PORT); process.exit(0); }
+      await fetch(`http://127.0.0.1:${PORT}/api/shutdown`, { method: 'POST' }).catch(() => {});
+    } catch {}
+    await new Promise((r) => setTimeout(r, 800));
+    server.listen(PORT, '0.0.0.0');
+    return;
   }
+  if (e.code === 'EADDRINUSE') { console.log('Порт ' + PORT + ' занят'); process.exit(0); }
   throw e;
 });
 
