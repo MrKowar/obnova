@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Обнова</string>
+    <string name="title_activity_main">Обнова</string>
+    <string name="package_name">com.obnova.ideas</string>
+    <string name="custom_url_scheme">com.obnova.ideas</string>
+</resources>

@@ -1,0 +1,8 @@
+{
+  "appId": "com.obnova.ideas",
+  "appName": "Обнова",
+  "webDir": "www",
+  "server": { "androidScheme": "http", "cleartext": true },
+  "android": { "allowMixedContent": true },
+  "plugins": { "CapacitorHttp": { "enabled": true } }
+}

@@ -1,0 +1,25 @@
+# личные данные и секреты — никогда не в репозиторий
+data/
+keys/
+Документы/
+*.jks
+*.keystore
+keystore.properties
+local.properties
+.env*
+
+# сборки
+*.apk
+mobile/node_modules/
+mobile/www/
+mobile/android/app/build/
+mobile/android/build/
+mobile/android/.gradle/
+mobile/android/app/src/main/assets/public/
+mobile/android/capacitor-cordova-android-plugins/build/
+
+# служебное
+.claude/
+.idea/
+.vscode/
+graphify-out/
